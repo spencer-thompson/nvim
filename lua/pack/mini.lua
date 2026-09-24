@@ -253,7 +253,7 @@ end, { desc = '[D]elete current buffer' })
 -- })
 require('mini.cmdline').setup({
     autocomplete = { enable = false },
-    autocorrect = { enabled = false },
+    autocorrect = { enable = false },
     autopeek = {
         enable = true,
         n_context = 2,

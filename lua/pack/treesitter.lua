@@ -32,16 +32,7 @@ end, { desc = '[S]wap Next [A]rgument' })
 
 local group = vim.api.nvim_create_augroup('custom-treesitter', { clear = true })
 
-require('nvim-treesitter').setup({
-    ensure_installed = {
-        'core',
-        'stable',
-    },
-
-    auto_install = true,
-
-    -- install_dir = vim.fn.stdpath('data') .. '/site',
-})
+require('nvim-treesitter').install({ 'stable' })
 
 vim.api.nvim_create_autocmd('Filetype', {
     group = group,

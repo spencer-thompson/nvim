@@ -197,6 +197,8 @@ require('blink.cmp').setup({
             },
         },
 
+        list = { max_items = 50 },
+
         -- list = {
         --     selection = {
         --         preselect = function(ctx)
@@ -325,6 +327,11 @@ require('blink.cmp').setup({
         providers = {
             lsp = {
                 score_offset = 3,
+                timeout_ms = 100,
+            },
+            buffer = {
+                -- LSP and path already fall back to buffer; search the project last.
+                fallbacks = { 'ripgrep' },
             },
             path = {
                 async = true,
@@ -334,6 +341,10 @@ require('blink.cmp').setup({
             },
             snippets = {
                 score_offset = 3,
+                fallbacks = { 'ripgrep' },
+            },
+            omni = {
+                fallbacks = { 'ripgrep' },
             },
             -- lazydev = {
             --     name = 'LazyDev',
