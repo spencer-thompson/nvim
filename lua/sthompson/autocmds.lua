@@ -2,7 +2,7 @@
 local highlight_group = vim.api.nvim_create_augroup('YankHighlight', { clear = true })
 vim.api.nvim_create_autocmd('TextYankPost', {
     callback = function()
-        vim.highlight.on_yank({ higroup = 'IncSearch', timeout = 100 })
+        vim.hl.on_yank({ higroup = 'IncSearch', timeout = 100 })
     end,
     group = highlight_group,
     pattern = '*',
@@ -39,13 +39,16 @@ vim.api.nvim_create_autocmd({ 'WinResized', 'BufEnter' }, {
     group = vim.api.nvim_create_augroup('dynamic_sidescrolloff', { clear = true }),
     desc = 'Dynamic sidescrolloff',
     callback = function(args)
-        local height = vim.fn.winheight(0)
-        local width = vim.fn.winwidth(0)
+        local wins = args.event == 'WinResized' and vim.v.event.windows or { vim.api.nvim_get_current_win() }
         local factor = 7
-        -- vim.opt.scrolloff = (height > 30) and math.floor(height / 6) or math.floor(height / 12) -- testing .......................................
-        -- vim.opt.sidescrolloff = (width >= 100) and math.floor(width / 5) or math.floor(width / 10)
-        vim.opt.scrolloff = math.floor(height / factor)
-        vim.opt.sidescrolloff = math.floor(width / (factor - 1))
+        for _, win in ipairs(wins) do
+            if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_config(win).relative == '' then
+                local height = vim.fn.winheight(win)
+                local width = vim.fn.winwidth(win)
+                vim.wo[win].scrolloff = math.floor(height / factor)
+                vim.wo[win].sidescrolloff = math.floor(width / (factor - 1))
+            end
+        end
     end,
 })
 

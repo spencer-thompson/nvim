@@ -1,11 +1,8 @@
 vim.pack.add({
     { src = 'https://github.com/akinsho/bufferline.nvim', version = vim.version.range('*') },
-    { src = 'https://github.com/Isrothy/neominimap.nvim' },
-    { src = 'https://github.com/folke/which-key.nvim' },
-    { src = 'https://github.com/folke/todo-comments.nvim' },
+    -- { src = 'https://github.com/Isrothy/neominimap.nvim' },
     { src = 'https://github.com/nvim-lualine/lualine.nvim' },
     { src = 'https://github.com/rachartier/tiny-cmdline.nvim' },
-    { src = 'https://github.com/stevearc/quicker.nvim' },
     -- { src = 'https://github.com/mistricky/codesnap.nvim', version = vim.version.range('*') }, -- NOTE: should probably move this
 })
 
@@ -85,202 +82,212 @@ vim.keymap.set('n', ']b', '<cmd>BufferLineCycleNext<cr>', { desc = 'Next Buffer'
 vim.keymap.set('n', '[B', '<cmd>BufferLineMovePrev<cr>', { desc = 'Move buffer prev' })
 vim.keymap.set('n', ']B', '<cmd>BufferLineMoveNext<cr>', { desc = 'Move buffer next' })
 
-vim.api.nvim_create_autocmd('WinEnter', {
-    group = vim.api.nvim_create_augroup('minimap', { clear = true }),
-    pattern = '*',
-    callback = function()
-        require('neominimap.api').refresh()
-    end,
-})
-
+local has_neominimap, neominimap_statusline = pcall(require, 'neominimap.statusline')
 local neominimap_min_width = 100
 
-vim.g.neominimap = {
-    auto_enable = true,
-    notification_level = vim.log.levels.OFF,
-    layout = 'float',
-    delay = 10,
-    float = {
-        window_border = 'none',
-        minimap_width = 18,
-        z_index = 1,
-        margin = {
-            top = -1,
-            bottom = -1,
+if has_neominimap then
+    vim.api.nvim_create_autocmd('WinEnter', {
+        group = vim.api.nvim_create_augroup('minimap', { clear = true }),
+        pattern = '*',
+        callback = function()
+            require('neominimap.api').refresh()
+        end,
+    })
+
+    vim.g.neominimap = {
+        auto_enable = true,
+        notification_level = vim.log.levels.OFF,
+        layout = 'float',
+        delay = 10,
+        float = {
+            window_border = 'none',
+            minimap_width = 18,
+            z_index = 1,
+            margin = {
+                top = -1,
+                bottom = -1,
+            },
         },
-    },
-    split = {
-        minimap_width = 20,
-        fix_width = true,
-        direction = 'right',
-        close_if_last_window = true,
-    },
-    click = {
-        enabled = false, -- Enable mouse click on minimap
-        auto_switch_focus = false, -- Automatically switch focus to minimap when clicked
-    },
-    current_line_position = 'percent',
-    win_filter = function(winid)
-        local current_winid = vim.api.nvim_get_current_win()
-        return winid == current_winid and vim.fn.winwidth(winid) > neominimap_min_width
-    end,
-    exclude_filetypes = {
-        'dashboard',
-        'help',
-        'zsh',
-        'kitty-scrollback',
-        'bigfile',
-        'terminal',
-    },
-    exclude_buftypes = {
-        'nofile',
-        'nowrite',
-        'quickfix',
-        'terminal',
-        'prompt',
-        'terminal',
-    },
-    git = {
-        enabled = false,
-        -- mode = "line",
-    },
-    mini_diff = {
-        enabled = true,
-        mode = 'sign',
-    },
-    diagnostic = {
-        enabled = true,
-        severity = vim.diagnostic.severity.WARN,
-        mode = 'sign',
-        priority = {
-            ERROR = 100,
-            WARN = 90,
-            INFO = 80,
-            HINT = 70,
+        split = {
+            minimap_width = 20,
+            fix_width = true,
+            direction = 'right',
+            close_if_last_window = true,
         },
-    },
-    search = { enabled = true, mode = 'sign', priority = 20 },
-    mark = { enabled = true, mode = 'sign', priority = 100 },
-    fold = {
-        enabled = true,
-    },
-    -- winopt = function(opt, winid)
-    --     -- opt.signcolumn = 'auto:2'
-    --     opt.winblend = 50
-    -- end,
-    -- handlers = {
-    --     todo_comments_handler,
-    -- },
-}
-
-vim.keymap.set('n', '<leader>tm', '<cmd>Neominimap toggle<CR>', { desc = '[T]oggle [M]inimap' })
-
--- WHICH KEY --
-
-local wk = require('which-key')
-wk.setup({
-    preset = 'modern',
-    show_help = false,
-    win = {
-        border = 'single',
-    },
-})
-wk.add({
-    { --B
-        { '<leader>b', group = 'buffer' },
-    },
-    -- { -- D
-    --     -- {
-    --     --     '<leader>dB',
-    --     --     function()
-    --     --         require('dbee').toggle()
-    --     --         -- if not require('dbee').is_open() then
-    --     --         --     vim.cmd([[tabnew]])
-    --     --         --     vim.cmd([[Dbee]])
-    --     --         --     -- require('dbee').toggle()
-    --     --         -- end
-    --     --     end,
-    --     --     desc = '[D]ata[B]ase',
-    --     -- },
-    -- },
-    { -- E
-        { '<leader>E', '<cmd>Neotree toggle left<CR>', desc = 'File Tree' },
-        -- { '<leader>e', group = 'explore', icon = '󰙅' }, -- TODO: figure out icons
-        -- { '<leader>ee', '<cmd>Neotree toggle current<CR>', desc = 'File Tree' },
-        -- { '<leader>em', '<cmd>lua MiniFiles.open()<CR>', desc = 'File Tree' },
-    },
-    { -- F
-        { '<leader>f', group = 'find' },
-    },
-    { -- G
-        { '<leader>g', group = 'git' },
-    },
-    { -- J
-        { 'jk', hidden = true, mode = { 'v' } },
-    },
-    -- { -- L
-    --     { '<leader>l', '<cmd>Lazy<CR>', desc = '[L]azy' },
-    -- },
-    { -- M
-        { '<leader>m', group = 'map' },
-    },
-    { -- N
-        { '<leader>n', group = 'notif' },
-    },
-    { -- S
-        { '<leader>s', group = 'show' },
-        { '<leader>sk', '<cmd>ShowkeysToggle<CR>', desc = '[S]how [K]eys' },
-    },
-    { -- T
-        { '<leader>t', group = 'toggle' },
-        {
-            '<leader>tn',
-            function()
-                vim.cmd([[tabnew]])
-                vim.ui.input({ prompt = 'New Tab Name: ' }, function(input)
-                    vim.cmd('BufferLineTabRename ' .. input)
-                end)
-            end,
-            desc = '[N]ew Tab',
+        click = {
+            enabled = false, -- Enable mouse click on minimap
+            auto_switch_focus = false, -- Automatically switch focus to minimap when clicked
         },
-    },
-    { -- V
-        { '<leader>v', desc = 'Select Treesitter Nodes' },
-    },
-})
+        current_line_position = 'percent',
+        win_filter = function(winid)
+            local current_winid = vim.api.nvim_get_current_win()
+            return winid == current_winid and vim.fn.winwidth(winid) > neominimap_min_width
+        end,
+        exclude_filetypes = {
+            'dashboard',
+            'help',
+            'zsh',
+            'kitty-scrollback',
+            'bigfile',
+            'terminal',
+        },
+        exclude_buftypes = {
+            'nofile',
+            'nowrite',
+            'quickfix',
+            'terminal',
+            'prompt',
+            'terminal',
+        },
+        git = {
+            enabled = false,
+            -- mode = "line",
+        },
+        mini_diff = {
+            enabled = true,
+            mode = 'sign',
+        },
+        diagnostic = {
+            enabled = true,
+            severity = vim.diagnostic.severity.WARN,
+            mode = 'sign',
+            priority = {
+                ERROR = 100,
+                WARN = 90,
+                INFO = 80,
+                HINT = 70,
+            },
+        },
+        search = { enabled = true, mode = 'sign', priority = 20 },
+        mark = { enabled = true, mode = 'sign', priority = 100 },
+        fold = {
+            enabled = true,
+        },
+        -- winopt = function(opt, winid)
+        --     -- opt.signcolumn = 'auto:2'
+        --     opt.winblend = 50
+        -- end,
+        -- handlers = {
+        --     todo_comments_handler,
+        -- },
+    }
 
-require('todo-comments').setup({
-    keywords = {
-        DONE = { icon = ' ', color = 'info' },
-        TODO = { icon = '󰵚 ', color = 'info' },
-    },
-    merge_keywords = true,
-})
+    vim.keymap.set('n', '<leader>tm', '<cmd>Neominimap toggle<CR>', { desc = '[T]oggle [M]inimap' })
+end
 
-vim.keymap.set('n', ']t', function()
-    require('todo-comments').jump_next()
-end, { desc = 'Next [T]odo' })
+vim.schedule(function()
+    vim.pack.add({
+        { src = 'https://github.com/folke/which-key.nvim' },
+        { src = 'https://github.com/folke/todo-comments.nvim' },
+        { src = 'https://github.com/stevearc/quicker.nvim' },
+    })
 
-vim.keymap.set('n', '[t', function()
-    require('todo-comments').jump_prev()
-end, { desc = 'Previous [T]odo' })
+    -- WHICH KEY --
 
--- QUICKER --
+    local wk = require('which-key')
+    wk.setup({
+        preset = 'modern',
+        show_help = false,
+        win = {
+            border = 'single',
+        },
+    })
+    wk.add({
+        { --B
+            { '<leader>b', group = 'buffer' },
+        },
+        -- { -- D
+        --     -- {
+        --     --     '<leader>dB',
+        --     --     function()
+        --     --         require('dbee').toggle()
+        --     --         -- if not require('dbee').is_open() then
+        --     --         --     vim.cmd([[tabnew]])
+        --     --         --     vim.cmd([[Dbee]])
+        --     --         --     -- require('dbee').toggle()
+        --     --         -- end
+        --     --     end,
+        --     --     desc = '[D]ata[B]ase',
+        --     -- },
+        -- },
+        { -- E
+            { '<leader>E', '<cmd>Neotree toggle left<CR>', desc = 'File Tree' },
+            -- { '<leader>e', group = 'explore', icon = '󰙅' }, -- TODO: figure out icons
+            -- { '<leader>ee', '<cmd>Neotree toggle current<CR>', desc = 'File Tree' },
+            -- { '<leader>em', '<cmd>lua MiniFiles.open()<CR>', desc = 'File Tree' },
+        },
+        { -- F
+            { '<leader>f', group = 'find' },
+        },
+        { -- G
+            { '<leader>g', group = 'git' },
+        },
+        { -- J
+            { 'jk', hidden = true, mode = { 'v' } },
+        },
+        -- { -- L
+        --     { '<leader>l', '<cmd>Lazy<CR>', desc = '[L]azy' },
+        -- },
+        { -- M
+            { '<leader>m', group = 'map' },
+        },
+        { -- N
+            { '<leader>n', group = 'notif' },
+        },
+        { -- S
+            { '<leader>s', group = 'show' },
+            { '<leader>sk', '<cmd>ShowkeysToggle<CR>', desc = '[S]how [K]eys' },
+        },
+        { -- T
+            { '<leader>t', group = 'toggle' },
+            {
+                '<leader>tn',
+                function()
+                    vim.cmd([[tabnew]])
+                    vim.ui.input({ prompt = 'New Tab Name: ' }, function(input)
+                        vim.cmd('BufferLineTabRename ' .. input)
+                    end)
+                end,
+                desc = '[N]ew Tab',
+            },
+        },
+        { -- V
+            { '<leader>v', desc = 'Select Treesitter Nodes' },
+        },
+    })
 
-require('quicker').setup({
-    borders = {
-        vert = require('icons').lines.center.vertical,
-    },
-})
+    require('todo-comments').setup({
+        keywords = {
+            DONE = { icon = ' ', color = 'info' },
+            TODO = { icon = '󰵚 ', color = 'info' },
+        },
+        merge_keywords = true,
+    })
 
-local quicker = require('quicker')
+    vim.keymap.set('n', ']t', function()
+        require('todo-comments').jump_next()
+    end, { desc = 'Next [T]odo' })
 
--- vim.keymap.set('n', '>', function()
---     quicker.expand({ before = 2, after = 2, add_to_existing = true })
--- end, { desc = 'Expand context' })
--- vim.keymap.set('n', '<', function()
---     quicker.collapse()
--- end, { desc = 'Collapse context' })
+    vim.keymap.set('n', '[t', function()
+        require('todo-comments').jump_prev()
+    end, { desc = 'Previous [T]odo' })
+
+    -- QUICKER --
+
+    require('quicker').setup({
+        borders = {
+            vert = require('icons').lines.center.vertical,
+        },
+    })
+
+    -- local quicker = require('quicker')
+    -- vim.keymap.set('n', '>', function()
+    --     quicker.expand({ before = 2, after = 2, add_to_existing = true })
+    -- end, { desc = 'Expand context' })
+    -- vim.keymap.set('n', '<', function()
+    --     quicker.collapse()
+    -- end, { desc = 'Collapse context' })
+end)
 
 -- LUALINE --
 
@@ -301,42 +308,6 @@ end
 --     return self.status
 -- end
 
-local map_space = require('lualine.component'):extend()
-function map_space:init(options)
-    self.applied_separator = ''
-    map_space.super.init(self, options)
-end
-
-function map_space:update_status()
-    local current_win_info = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1]
-
-    local map_enabled = true
-
-    for _, filetype in pairs(vim.g.neominimap.exclude_filetypes) do
-        if vim.bo[current_win_info.bufnr].filetype == filetype then
-            map_enabled = false
-        end
-    end
-
-    for _, buftype in pairs(vim.g.neominimap.exclude_buftypes) do
-        if vim.bo[current_win_info.bufnr].buftype == buftype then
-            map_enabled = false
-        end
-    end
-
-    if
-        (current_win_info.wincol + current_win_info.width - 1) == vim.o.columns
-        and current_win_info.width > neominimap_min_width
-        and map_enabled
-        -- and vim.api.nvim_get_mode().mode == 'c'
-    then
-        -- return '---------------'
-        return '               '
-    else
-        return ''
-    end
-end
-
 local lsp_servers = require('lualine.component'):extend()
 function lsp_servers:init(options)
     options.icon = options.icon or '󰌘'
@@ -355,19 +326,71 @@ end
 
 vim.opt.showmode = false
 
-local neominimap_statusline = require('neominimap.statusline')
-local minimap_extension = {
-    sections = {
-        lualine_c = {
-            neominimap_statusline.fullname,
-        },
-        lualine_z = {
-            neominimap_statusline.position,
-            'progress',
-        },
+local lualine_z = {
+    {
+        'datetime',
+        style = '%I:%M %p',
+        -- separator = { left = '' },
+        padding = { left = 1, right = 1 },
     },
-    filetypes = { 'neominimap' },
 }
+
+local lualine_extensions = { 'fzf', 'fugitive', 'mason', 'trouble', 'man' }
+
+if has_neominimap then
+    local map_space = require('lualine.component'):extend()
+    function map_space:init(options)
+        self.applied_separator = ''
+        map_space.super.init(self, options)
+    end
+
+    function map_space:update_status()
+        local current_win_info = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1]
+
+        local map_enabled = true
+
+        for _, filetype in pairs(vim.g.neominimap.exclude_filetypes) do
+            if vim.bo[current_win_info.bufnr].filetype == filetype then
+                map_enabled = false
+            end
+        end
+
+        for _, buftype in pairs(vim.g.neominimap.exclude_buftypes) do
+            if vim.bo[current_win_info.bufnr].buftype == buftype then
+                map_enabled = false
+            end
+        end
+
+        if
+            (current_win_info.wincol + current_win_info.width - 1) == vim.o.columns
+            and current_win_info.width > neominimap_min_width
+            and map_enabled
+            -- and vim.api.nvim_get_mode().mode == 'c'
+        then
+            -- return '---------------'
+            return '               '
+        else
+            return ''
+        end
+    end
+
+    table.insert(lualine_z, { map_space })
+
+    local minimap_extension = {
+        sections = {
+            lualine_c = {
+                neominimap_statusline.fullname,
+            },
+            lualine_z = {
+                neominimap_statusline.position,
+                'progress',
+            },
+        },
+        filetypes = { 'neominimap' },
+    }
+
+    table.insert(lualine_extensions, 1, minimap_extension)
+end
 
 require('lualine').setup({
     options = {
@@ -514,18 +537,8 @@ require('lualine').setup({
                 lsp_servers, -- current attached lsp servers
             },
         },
-        lualine_z = {
-            {
-                'datetime',
-                style = '%I:%M %p',
-                -- separator = { left = '' },
-                padding = { left = 1, right = 1 },
-            },
-            {
-                map_space,
-            },
-        },
+        lualine_z = lualine_z,
     },
 
-    extensions = { minimap_extension, 'fzf', 'fugitive', 'mason', 'trouble', 'man' },
+    extensions = lualine_extensions,
 })

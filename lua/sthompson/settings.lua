@@ -9,7 +9,7 @@ aa    ]8I "8b,   ,aa   88,     88,   88 88       88 "8a,   ,d88 aa    ]8I
                                                      aa,    ,88
                                                       "Y8bbd]]
 
-vim.wo.number = true -- line numbers
+vim.opt.number = true -- line numbers
 vim.opt.rnu = true -- relative line numbers
 -- vim.opt.numberwidth = 2
 
@@ -70,11 +70,10 @@ vim.opt.formatoptions = vim.opt.formatoptions
 vim.o.foldcolumn = '0'
 vim.opt.foldlevel = 99
 vim.o.foldlevelstart = 99
-vim.wo.foldtext = ''
+vim.o.foldtext = ''
 vim.opt.foldmethod = 'expr'
 vim.opt.foldenable = true
 vim.o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-vim.o.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 
 -- set "~" to "`" { '─', '│', '─', '│', '┌', '┐', '┘', '└'},
 vim.opt.fillchars = {
@@ -150,5 +149,3 @@ vim.o.winborder = 'single'
 --
 
 vim.o.cmdheight = 0 -- NEW won't work as well in old versions < 0.12
-
-vim.cmd.filetype('plugin indent on') -- enable filetype detection, plugins, and indentation

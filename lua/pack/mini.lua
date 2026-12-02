@@ -267,6 +267,12 @@ require('mini.cmdline').setup({
 require('mini.comment').setup({})
 -- require('mini.cursorword').setup({})
 
+require('mini.git').setup({})
+
+vim.keymap.set('n', '<leader>gb', function()
+    MiniGit.show_at_cursor()
+end)
+
 local bar = require('icons').lines.left.vertical
 require('mini.diff').setup({
     view = {

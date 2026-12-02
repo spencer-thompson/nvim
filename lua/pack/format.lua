@@ -47,7 +47,7 @@ vim.schedule(function()
         format_on_save = { -- must have
             async = false,
             -- quiet = false,
-            lsp_fallback = true,
+            lsp_format = 'fallback',
             timeout_ms = 2000,
         },
     })

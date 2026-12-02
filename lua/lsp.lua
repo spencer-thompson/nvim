@@ -86,7 +86,7 @@ vim.api.nvim_create_autocmd('LspProgress', {
     end,
 })
 
-for filename in (vim.fs.dir('~/.config/nvim/after/lsp')) do
+for filename in vim.fs.dir(vim.fn.stdpath('config') .. '/after/lsp') do
     vim.lsp.enable(filename:match('(.+)%.lua') or filename)
 end
 
@@ -147,13 +147,13 @@ vim.api.nvim_create_autocmd('LspAttach', {
         --     require('tiny-code-action').code_action()
         -- end, { desc = 'Code Action' })
 
-        vim.keymap.set('n', 'grr', '<cmd>FzfLua lsp_references<cr>', { desc = 'Lsp References' })
+        vim.keymap.set('n', 'grr', '<cmd>FzfLua lsp_references<cr>', { desc = 'Lsp References', buffer = event.buf })
         vim.keymap.set('n', 'gd', function()
             require('fzf-lua').lsp_definitions({ jump1 = true })
-        end, { desc = '[G]oto [D]efinition' })
+        end, { desc = '[G]oto [D]efinition', buffer = event.buf })
         vim.keymap.set('n', 'gD', function()
             require('fzf-lua').lsp_definitions({ jump1 = false })
-        end, { desc = 'Peek [D]efinition' })
+        end, { desc = 'Peek [D]efinition', buffer = event.buf })
 
         -- vim.keymap.set('n', 'gd', '<cmd>lua vim.lsp.buf.definition()<cr>', { desc = "", buffer = event.buf })
         -- vim.keymap.set('n', 'gd', Snacks.picker.lsp_definitions, { desc = '[D]efinitions', buffer = event.buf })

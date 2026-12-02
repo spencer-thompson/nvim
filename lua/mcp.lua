@@ -2,7 +2,8 @@ local M = {}
 
 local path = vim.fn.stdpath('state') .. '/nvim-mcp'
 
-vim.api.nvim_create_autocmd({ 'VimEnter', 'FocusGained', 'BufEnter' }, {
+vim.api.nvim_create_autocmd({ 'VimEnter', 'FocusGained' }, {
+    group = vim.api.nvim_create_augroup('nvim_mcp', { clear = true }),
     callback = function()
         if vim.v.servername ~= nil and vim.v.servername ~= '' then
             vim.fn.writefile({ vim.v.servername }, path)
